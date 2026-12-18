@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ScanStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  websites Website[]
+  scans    Scan[]
+
+  @@map("users")
+}
+
+model Website {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  url       String
+  domain    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scans Scan[]
+
+  @@unique([userId, url])
+  @@index([userId])
+  @@index([domain])
+  @@map("websites")
+}
+
+model Scan {
+  id                 String     @id @default(uuid())
+  userId             String     @map("user_id")
+  websiteId          String     @map("website_id")
+  status             ScanStatus @default(PENDING)
+  accessibilityScore Int?       @map("accessibility_score")
+  totalIssues        Int        @default(0) @map("total_issues")
+  criticalIssues     Int        @default(0) @map("critical_issues")
+  seriousIssues      Int        @default(0) @map("serious_issues")
+  moderateIssues     Int        @default(0) @map("moderate_issues")
+  minorIssues        Int        @default(0) @map("minor_issues")
+  maxPages           Int        @default(5) @map("max_pages")
+  pagesScanned       Int        @default(0) @map("pages_scanned")
+  pagesFailed        Int        @default(0) @map("pages_failed")
+  pageResults        Json?      @map("page_results")
+  errorMessage       String?    @map("error_message")
+  startedAt          DateTime?  @map("started_at")
+  completedAt        DateTime?  @map("completed_at")
+  createdAt          DateTime   @default(now()) @map("created_at")
+
+  user    User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website              @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  issues  AccessibilityIssue[]
+
+  @@index([userId, createdAt])
+  @@index([websiteId])
+  @@index([status])
+  @@map("scans")
+}
+
+model AccessibilityIssue {
+  id              String   @id @default(uuid())
+  scanId          String   @map("scan_id")
+  pageUrl         String   @map("page_url")
+  ruleId          String   @map("rule_id")
+  impact          String
+  description     String
+  help            String
+  helpUrl         String   @map("help_url")
+  wcagTags        String[] @map("wcag_tags")
+  affectedElement String   @map("affected_element")
+  htmlSnippet     String   @map("html_snippet")
+  failureSummary  String   @map("failure_summary")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  scan Scan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+  @@index([impact])
+  @@index([ruleId])
+  @@map("accessibility_issues")
+}

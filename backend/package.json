@@ -1,0 +1,35 @@
+{
+  "name": "accesscheck-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AccessCheck AI Backend API & Accessibility Scanning Engine",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "prisma:generate": "npx prisma generate",
+    "prisma:migrate": "npx prisma migrate dev",
+    "prisma:deploy": "npx prisma migrate deploy",
+    "test": "node --test tests/unit.test.js tests/scanner.test.js",
+    "test:integration": "node --test tests/integration.test.js",
+    "test:live": "node --test tests/live-scanner.test.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "axe-core": "^4.11.0",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "playwright": "^1.52.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.0"
+  }
+}
